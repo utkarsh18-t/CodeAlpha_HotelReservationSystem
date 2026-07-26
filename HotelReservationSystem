@@ -1,0 +1,185 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class HotelReservationSystem {
+
+    // Inner class representing a Room
+    static class Room {
+        private int roomNumber;
+        private String category;
+        private double pricePerNight;
+        private boolean isAvailable;
+
+        public Room(int roomNumber, String category, double pricePerNight) {
+            this.roomNumber = roomNumber;
+            this.category = category;
+            this.pricePerNight = pricePerNight;
+            this.isAvailable = true;
+        }
+
+        public int getRoomNumber() { return roomNumber; }
+        public String getCategory() { return category; }
+        public double getPricePerNight() { return pricePerNight; }
+        public boolean isAvailable() { return isAvailable; }
+        public void setAvailable(boolean available) { this.isAvailable = available; }
+    }
+
+    // Inner class representing a Booking
+    static class Booking {
+        private String guestName;
+        private Room room;
+        private int nights;
+        private double totalAmount;
+
+        public Booking(String guestName, Room room, int nights) {
+            this.guestName = guestName;
+            this.room = room;
+            this.nights = nights;
+            this.totalAmount = room.getPricePerNight() * nights;
+        }
+
+        public void printInvoice() {
+            System.out.println("\n=================================");
+            System.out.println("        BOOKING INVOICE          ");
+            System.out.println("=================================");
+            System.out.println("Guest Name     : " + guestName);
+            System.out.println("Room Number    : " + room.getRoomNumber());
+            System.out.println("Category       : " + room.getCategory());
+            System.out.println("Nights Stayed  : " + nights);
+            System.out.printf("Rate/Night     : $%.2f\n", room.getPricePerNight());
+            System.out.println("---------------------------------");
+            System.out.printf("Total Charged  : $%.2f\n", totalAmount);
+            System.out.println("Payment Status : PAID via Mock Gateway");
+            System.out.println("=================================");
+        }
+    }
+
+    private static ArrayList<Room> rooms = new ArrayList<>();
+    private static ArrayList<Booking> bookings = new ArrayList<>();
+
+    public static void main(String[] args) {
+        initializeRooms();
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("=== CodeAlpha Hotel Reservation System ===");
+
+        while (true) {
+            System.out.println("\n1. Search Available Rooms");
+            System.out.println("2. Make a Reservation");
+            System.out.println("3. View All Bookings");
+            System.out.println("4. Exit");
+            System.out.print("Select an option: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    searchRooms();
+                    break;
+                case "2":
+                    makeReservation(scanner);
+                    break;
+                case "3":
+                    viewBookings();
+                    break;
+                case "4":
+                    System.out.println("\nThank you for using CodeAlpha Hotel Systems!");
+                    scanner.close();
+                    return;
+                default:
+                    System.out.println("Invalid option. Please enter 1, 2, 3, or 4.");
+            }
+        }
+    }
+
+    private static void initializeRooms() {
+        rooms.add(new Room(101, "Standard Single", 50.00));
+        rooms.add(new Room(102, "Standard Single", 50.00));
+        rooms.add(new Room(201, "Deluxe Double", 90.00));
+        rooms.add(new Room(202, "Deluxe Double", 90.00));
+        rooms.add(new Room(301, "Executive Suite", 180.00));
+    }
+
+    private static void searchRooms() {
+        System.out.println("\n--- Available Rooms ---");
+        boolean found = false;
+        for (Room room : rooms) {
+            if (room.isAvailable()) {
+                System.out.printf("Room #%d | Category: %-16s | Price: $%.2f/night\n", 
+                        room.getRoomNumber(), room.getCategory(), room.getPricePerNight());
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("Sorry, no rooms are currently vacant.");
+        }
+    }
+
+    private static void makeReservation(Scanner scanner) {
+        System.out.println("\n--- Make a Reservation ---");
+        System.out.print("Enter your full name: ");
+        String name = scanner.nextLine().trim();
+        if (name.isEmpty()) {
+            System.out.println("Name cannot be empty. Reservation canceled.");
+            return;
+        }
+
+        searchRooms();
+        
+        System.out.print("\nEnter Room Number to book: ");
+        int targetRoomNum;
+        try {
+            targetRoomNum = Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid room selection format. Reservation canceled.");
+            return;
+        }
+
+        Room selectedRoom = null;
+        for (Room room : rooms) {
+            if (room.getRoomNumber() == targetRoomNum && room.isAvailable()) {
+                selectedRoom = room;
+                break;
+            }
+        }
+
+        if (selectedRoom == null) {
+            System.out.println("Room is either unavailable or does not exist.");
+            return;
+        }
+
+        System.out.print("Enter number of nights to stay: ");
+        int nights;
+        try {
+            nights = Integer.parseInt(scanner.nextLine().trim());
+            if (nights <= 0) {
+                System.out.println("Nights must be at least 1. Reservation canceled.");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid input for nights. Reservation canceled.");
+            return;
+        }
+
+        // Process Mock Payment & Finalize Booking
+        selectedRoom.setAvailable(false);
+        Booking booking = new Booking(name, selectedRoom, nights);
+        bookings.add(booking);
+
+        System.out.println("\nProcessing payment...");
+        booking.printInvoice();
+        System.out.println("Reservation successful!");
+    }
+
+    private static void viewBookings() {
+        System.out.println("\n--- Current Active Reservations ---");
+        if (bookings.isEmpty()) {
+            System.out.println("No reservations made yet.");
+            return;
+        }
+        for (Booking b : bookings) {
+            System.out.printf("Guest: %-15s | Room: %-3d | Stay: %d nights | Charged: $%.2f\n", 
+                    b.guestName, b.room.getRoomNumber(), b.nights, b.totalAmount);
+        }
+    }
+}
